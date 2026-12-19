@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
+    />
+    <title>WORLD FORGE 0.3 α</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #91c8e5;
+        font: 14px system-ui;
+        color: #fff;
+      }
+      canvas {
+        width: 100vw;
+        height: 100dvh;
+        display: block;
+        touch-action: none;
+      }
+      #hud {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #10252cc9;
+        border: 1px solid #ffffff30;
+        border-radius: 12px;
+        padding: 12px;
+        max-width: min(480px, 92vw);
+        pointer-events: auto;
+      }
+      h1 {
+        font-size: 17px;
+        margin: 0 0 5px;
+      }
+      small {
+        opacity: 0.85;
+      }
+      button,
+      select {
+        background: #203e49;
+        color: white;
+        border: 1px solid #ffffff55;
+        border-radius: 8px;
+        padding: 9px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button.active {
+        background: #2b7c63;
+      }
+      #tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 8px;
+      }
+      #status {
+        margin-top: 7px;
+        color: #d4f7e3;
+        font-size: 12px;
+      }
+      #cross {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        font-size: 24px;
+        text-shadow: 0 1px 3px #000;
+      }
+      #help {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        background: #10252cb8;
+        padding: 8px;
+        border-radius: 9px;
+        font-size: 12px;
+        max-width: 70vw;
+      }
+      #touch {
+        position: absolute;
+        bottom: 16px;
+        right: 12px;
+        display: flex;
+        gap: 8px;
+        align-items: end;
+      }
+      #touch button {
+        font-size: 18px;
+        background: #10252ccc;
+        min-width: 49px;
+        min-height: 49px;
+      }
+      #pad {
+        display: none;
+        position: absolute;
+        bottom: 16px;
+        left: 16px;
+        grid-template-columns: repeat(3, 46px);
+        gap: 3px;
+      }
+      #pad button {
+        min-height: 46px;
+        background: #10252ccc;
+      }
+      #pad .blank {
+        visibility: hidden;
+      }
+      @media (pointer: coarse) {
+        #pad {
+          display: grid;
+        }
+        #help {
+          display: none;
+        }
+        #hud {
+          font-size: 12px;
+          padding: 8px;
+          max-width: calc(100vw - 24px);
+          max-height: 44dvh;
+          overflow: auto;
+        }
+        #hud h1 {
+          font-size: 14px;
+        }
+        #tools button {
+          padding: 7px;
+        }
+        #touch {
+          bottom: 12px;
+        }
+      }
+      button {
+        touch-action: none;
+        min-height: 40px;
+      }
+      #coords {
+        margin-top: 6px;
+        color: #87fbe6;
+        font-variant-numeric: tabular-nums;
+      }
+      #hud {
+        max-height: 46dvh;
+        overflow: auto;
+      }
+      @media (max-width: 700px) {
+        #help {
+          display: none;
+        }
+      }
+      @media (pointer: coarse) {
+        #hud button {
+          min-height: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="hud">
+      <h1>WORLD FORGE <small>prototype 0.3 α</small></h1>
+      <small>Процедурный мир · строительство · электричество</small>
+      <div id="tools">
+        <button data-part="block" class="active">Блок</button
+        ><button data-part="generator">Генератор</button
+        ><button data-part="lamp">Лампа</button
+        ><button data-part="beam">Балка</button
+        ><button data-part="panel">Панель</button
+        ><button data-part="wheel">Колесо</button
+        ><button data-part="seat">Сиденье</button
+        ><button data-part="engine">Двигатель</button
+        ><button data-part="frame">Рама</button
+        ><button id="mode">Режим: сетка</button
+        ><button id="undo">Отменить</button><button id="redo">Вернуть</button
+        ><button id="assemble">Испытать сборку</button
+        ><button id="rotate">↻ Поворот</button
+        ><button id="grid">Сетка: 0.5 м</button
+        ><button id="spawncar">🚙 Создать машину</button
+        ><button id="drive">Сесть / выйти</button
+        ><button id="remove">Удалить</button
+        ><button id="camera">Камера: 3-е</button
+        ><button id="save">Сохранить</button
+        ><button id="reset">Очистить</button>
+      </div>
+      <div id="offset" hidden></div>
+      <div id="coords"></div>
+      <div id="status">Загрузка...</div>
+    </div>
+    <div id="cross">+</div>
+    <div id="help">
+      WASD — движение / вождение · мышь — обзор · клик/F — установить · Q/E —
+      поворот · V — камера · G — сесть/выйти · Space — прыжок · Кнопка «Создать
+      машину» создаёт управляемый прототип
+    </div>
+    <div id="pad">
+      <span class="blank"></span><button data-move="forward">▲</button
+      ><span class="blank"></span><button data-move="left">◀</button
+      ><button data-move="back">▼</button><button data-move="right">▶</button>
+    </div>
+    <div id="touch">
+      <button id="place">＋</button><button id="driveTouch">🚙</button
+      ><button id="jump">⤒</button>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
