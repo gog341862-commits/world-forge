@@ -1,23 +1,24 @@
-# WORLD FORGE
+# WORLD FORGE · 0.3 alpha
 
-Cross-platform stylized 3D multiplayer engineering sandbox. Browser-first, targeting Android and desktop.
+Browser sandbox built with TypeScript, Vite and Babylon.js. Run with Node 22.12+.
 
-## Existing prototype
-The WORLD FORGE 0.2 single-file Babylon.js prototype is included in the downloadable project archive. It must be added to `prototype/index.html`. The 0.1 reference version belongs in `prototype/world_forge_0_1.html`.
+```sh
+npm ci
+npm run dev -- --host 0.0.0.0
+```
 
-Serve the prototype over HTTP, e.g. `python -m http.server 8000`, then open `http://localhost:8000/prototype/`. Internet is needed for Babylon.js CDN.
+Open the printed URL on desktop or Android on the same trusted LAN.
 
-## Documentation
-- `AGENTS.md`: Codex development instructions.
-- `docs/GDD.md`: game design.
-- `docs/ARCHITECTURE.md`: technical architecture.
+## Building and driving
 
-## Roadmap
-1. Preserve and test 0.2.
-2. Refactor into TypeScript + Vite + Babylon.js.
-3. Hybrid building, attachment ports and undo/redo.
-4. Player-assembled modular vehicles.
-5. Authoritative multiplayer and persistence.
-6. Electricity, water and Survival.
+- Move with WASD or the touch pad, drag to look, jump with Space or ⤒. Shift runs. V switches cameras.
+- Aim at the center crosshair. Click, tap + or press F to place. Q/E rotate in quarter turns. R toggles removal. Undo and redo with Ctrl+Z/Y or the HUD.
+- Cycle «Режим» between grid (0.25, 0.5 or 1 m), free (XYZ offsets in 5 cm steps) and ports. Grid aligns horizontal coordinates on terrain and tangential coordinates on faces. Red previews indicate overlap or the 11 m reach limit.
+- Place «Рама» on open ground. Switch to ports and aim at the frame or an attached part. Place four wheels, a seat and an engine. The closest compatible empty port is highlighted. «Испытать сборку» spawns a driveable copy. G or 🚙 enters/exits. «Создать машину» still spawns the original preset.
+- Generators power lamps within 12 m. Save explicitly with «Сохранить». The app imports wf-world-01 on the same origin when wf-world-03 is absent. Only placed parts and mounts persist.
 
-**Status:** Design and existing prototype are not a finished multiplayer game.
+## Checks
+
+Run npm test and npm run build, then npm run smoke with Chromium installed at /usr/bin/chromium or CHROMIUM set to its executable. The smoke suite serves the build locally and uses the npm Babylon bundle for the original prototype.
+
+Both original HTML files remain in prototype/. See [design](docs/GDD.md) and [architecture](docs/ARCHITECTURE.md) for future goals. This stage uses local building checks, conservative bounding boxes and fixed-step kinematic driving. Suspension, dynamic collisions, arbitrary vehicle layouts, multiplayer and Survival are pending.

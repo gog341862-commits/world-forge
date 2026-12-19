@@ -1,0 +1,23 @@
+{
+  "name": "world-forge",
+  "private": true,
+  "version": "0.3.0-alpha.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "node --import tsx tests/core.test.ts",
+    "smoke": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^8.56.2"
+  },
+  "devDependencies": {
+    "babylonjs": "^8.56.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}
